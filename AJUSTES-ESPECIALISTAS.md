@@ -34,3 +34,23 @@ Projeto: **rustyfiles** (aplicativo principal, fork de gelenmedya/rustyfiles).
 ## Já verificado e sem problema
 
 Sem exfiltração, sem backdoor, sem ofuscação, sem injeção de thread remota, sem executável dentro do repositório; `build.rs` só roda git ou gera recursos; defesas contra zip-slip boas. Binário v1.3.0 compilado a partir da tag tem as mesmas importações do binário publicado.
+
+## Status em 18/12/2026
+
+Trabalho feito na branch `ajustes-especialistas` (commit 88196ca), a partir da tag v1.3.0. Ainda **não** está na `main`: depende de revisão independente e de teste.
+
+| Id | Status | Observação |
+|----|--------|------------|
+| C1 | Parcial | `auto_update` agora vem desligado por padrão. A fonte de atualização continua apontando para o upstream; falta trocar para releases nossos assinados. A cópia em uso é portátil e não tem `Update.exe`, então o atualizador não roda. |
+| C2 | Feito (branch) | `MANIFEST_URL` aponta para o `addons.json` deste fork, que lista só HyperDownload e inalterm. Manifesto e download por http simples são recusados (exceto a própria máquina). Pendente: fixar o manifesto por commit. |
+| C3 | Feito (branch) | Instalador e primeira execução não ligam mais os diálogos Abrir/Salvar, o gerenciador padrão nem a captura do Explorer. Testes de `installer.rs` atualizados; a suíte completa ainda não foi executada. |
+| C4 | Pendente | Helper de administrador não é instalado na nossa cópia. Corrigir antes de qualquer uso do helper. |
+| C5 | Aceito | Desligado por padrão; não usado. |
+| C6 | Pendente | Revisão de `unsafe` e fuzzing. |
+| C7 | Aceito | Extração pedida pelo usuário sem limite é intencional (tem progresso e Cancelar). Previews já têm limite. |
+| C8 | Parcial | Checagem do catálogo em segundo plano só roda com a atualização de add-ons ligada. O calendário da Dock só consulta quando o usuário informa uma URL. Falta atualizar o `PRIVACY.md`. |
+| C9 | Aceito | O POST só ocorre quando o usuário compartilha o resultado. |
+| C10 a C12 | Aceito | Sem mudança. |
+| D1 | Pendente | Atualizar `zip` e demais dependências com aviso. |
+| D2 | Pendente | Assinar builds com certificado da empresa. |
+| D3 | Pendente | Espelhar e fixar o `rf-gpui` auditado. |
