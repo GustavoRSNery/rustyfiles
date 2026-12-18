@@ -1,0 +1,36 @@
+# AJUSTES-ESPECIALISTAS
+
+Projeto: **rustyfiles** (aplicativo principal, fork de gelenmedya/rustyfiles).
+
+## Diretriz de uso (Rede Especialistas)
+
+- **Uso somente interno.** Este fork não é distribuído a terceiros.
+- **Atualização automática desligada** (`auto_update = false`, `beta_updates = false`, `addons_auto_update = false`). Nenhuma atualização vem do upstream sem revisão nossa.
+- **Nenhum add-on liga automaticamente.** Só os dois escolhidos (Downloads/HyperDownload e Terminal/inalterm) são instalados, e de forma manual.
+- Sem helper de administrador e sem integrações de shell ligadas por padrão.
+- Plano: corrigir os itens abaixo em paralelo ao uso interno e, depois de corrigidos e revisados, **passar a usar a nossa versão** (build próprio deste fork) no lugar do binário do upstream.
+- Origem da análise: auditoria estática de segurança de 18/12/2026 (versão v1.3.0, commit e8df0b4). Nenhum achado Crítico ou Alto no código do aplicativo principal; os itens são de endurecimento.
+
+## Ajustes necessários (prioridade: A alta, M média, B baixa)
+
+| Id | Gravidade | Prio | O que ajustar | Onde (upstream) |
+|----|-----------|------|---------------|-----------------|
+| C1 | Médio | A | O atualizador confia só na conta GitHub do autor. Apontar a fonte de atualização para os releases deste fork, assinar nossos builds e fixar a versão; manter `auto_update=false` por padrão. | `crates/rf-app/src/installer.rs:319`, `vendor/velopack/src/manager.rs:556-577`, `settings.rs:2278` |
+| C2 | Médio | A | Add-ons são baixados e executados com sha256 vindo de `addons.json` na branch main. Apontar `MANIFEST_URL` para um manifesto nosso, fixado por commit; recusar http e caminho local no manifesto. | `crates/rf-app/src/addons.rs:21,503,608-694` |
+| C3 | Médio | A | O instalador liga integrações invasivas por padrão: troca dos diálogos Abrir/Salvar por COM em HKCU, gerenciador de arquivos padrão e captura de janelas do Explorer. Deixar tudo desligado por padrão e opt-in. | `dialog_reg.rs:10-33`, `installer.rs:63-66,97-113,715-750`, `default_fm.rs`, `explorer_catch.rs` |
+| C4 | Médio | M | Helper de administrador: copiado de pasta gravável pelo usuário sem checar assinatura; o pipe aceita qualquer processo do mesmo usuário; `usbstop` sem confirmação. Instalar o helper em pasta protegida, validar assinatura/hash e autenticar o cliente do pipe. | `admin_helper.rs:101-106`, `rf-elevate/src/win.rs:146-174,1109-1134`, `rf-elevate/src/lib.rs:145-147` |
+| C5 | Baixo | B | Iniciar com o Windows usa chave Run mais tarefa agendada; opcional Winlogon\Shell em HKCU. Manter desligado e documentar. | `dialogs.rs:92-198`, `shell_switch.rs` |
+| C6 | Baixo | B | Muito `unsafe`/FFI; `rustdecoder` grava por ponteiro bruto. Revisar e fuzzar. | `crates/rustdecoder` |
+| C7 | Baixo | M | Extração pedida pelo usuário sem limite de bytes (risco de zip bomb). Impor limite/razão de compressão. | `crates/rf-archive/src/lib.rs:126` |
+| C8 | Baixo | M | `PRIVACY.md` omite a checagem do catálogo de add-ons a cada 6 h, o calendário iCal da Dock e o POST do teste de velocidade. Fazer essas chamadas desligáveis e documentar. | `addons_page.rs:397-425`, `dock/cal_feed.rs`, `bench_view.rs:303-430` |
+| C9 | Info | B | Teste de velocidade envia POST para o domínio do projeto. Opt-in explícito. | `bench_view.rs` |
+| C10 | Info | B | Ferry (LAN, QUIC com mTLS) vem desligado; manter. | `crates/rf-nearby` |
+| C11 | Info | B | Hooks de teclado de baixo nível só para Espaço/Esc; sem registro de teclas. Manter e revisar. | `rf-win` |
+| C12 | Info | B | Mensagem nativa do HyperDownload gravada em HKCU. | add-on |
+| D1 | Médio | M | Dependência `zip 8.6.0` (puxada pelo Velopack) com avisos no OSV; atualizar. Também avisos em heapless, chrono, ttf-parser, rustybuzz, bincode, derivative, paste e yaml-rust. | `Cargo.lock` |
+| D2 | Médio | M | Binários publicados não são assinados. Assinar os nossos builds com certificado da empresa e publicar hashes. | pipeline de release |
+| D3 | Médio | M | Dependência por git no fork `gelenmedya/rf-gpui` (criado em 16/12/2026, sem histórico). Fixar o commit auditado e espelhar no nosso GitHub. | `Cargo.toml` |
+
+## Já verificado e sem problema
+
+Sem exfiltração, sem backdoor, sem ofuscação, sem injeção de thread remota, sem executável dentro do repositório; `build.rs` só roda git ou gera recursos; defesas contra zip-slip boas. Binário v1.3.0 compilado a partir da tag tem as mesmas importações do binário publicado.
