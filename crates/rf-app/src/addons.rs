@@ -18,7 +18,8 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-pub const MANIFEST_URL: &str = "https://raw.githubusercontent.com/gelenmedya/rustyfiles/main/addons.json";
+// Fork Rede Especialistas: the list is ours (only the add-ons we reviewed), not the upstream author's.
+pub const MANIFEST_URL: &str = "https://raw.githubusercontent.com/Rede-Especialistas/rustyfiles/main/addons.json";
 
 #[derive(Clone, Debug, Deserialize)]
 pub struct Manifest {
@@ -502,7 +503,11 @@ pub(crate) fn read_source(from: &str) -> Result<Vec<u8>, String> {
 /// [`read_source`] with its own size limit. A list longer than the limit is an error that says so: it was cut at the limit before,
 /// and the store's theme list (1.17 MB) came out as "EOF while parsing a string".
 pub(crate) fn read_source_max(from: &str, max: u64) -> Result<Vec<u8>, String> {
-    if from.starts_with("http://") || from.starts_with("https://") {
+    if from.starts_with("http://") {
+        // fork Rede Especialistas: a list over plain http can be changed on the way
+        return Err("plain http is refused: use https".into());
+    }
+    if from.starts_with("https://") {
         let resp = agent().get(from).call().map_err(|e| e.to_string())?;
         if resp.status().as_u16() != 200 {
             return Err(format!("HTTP {}", resp.status().as_u16()));
@@ -603,6 +608,10 @@ pub(crate) fn download(url: &str, to: &Path, total: u64, progress: &dyn Fn(u64),
 fn download_within(body_limit: std::time::Duration, url: &str, to: &Path, total: u64, progress: &dyn Fn(u64), cancelled: &dyn Fn() -> bool) -> Result<String, String> {
     let out = std::fs::File::create(to).map_err(|e| format!("{}: {e}", to.display()))?;
     let mut sink = Sink { out, hash: Sha256::new(), done: 0, progress };
+    // fork Rede Especialistas: https only (plain http just to this machine, which the tests use)
+    if url.starts_with("http://") && !(url.starts_with("http://127.0.0.1") || url.starts_with("http://localhost")) {
+        return Err("plain http is refused: use https".into());
+    }
     if !(url.starts_with("http://") || url.starts_with("https://")) {
         let mut reader = std::fs::File::open(url).map_err(|e| format!("{url}: {e}"))?;
         let mut buf = vec![0u8; 256 * 1024];

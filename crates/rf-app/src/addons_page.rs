@@ -306,7 +306,9 @@ pub fn start_checks(cx: &mut App) {
     cx.spawn(async move |cx| {
         cx.background_executor().timer(std::time::Duration::from_secs(30)).await;
         loop {
-            if addons::installed(crate::hyperdownload::ID).is_some() {
+            // fork Rede Especialistas: no background check of the list unless the user turned add-on updates on
+            let wants_checks = cx.update(|cx| cx.global::<crate::settings::Settings>().addons_auto_update);
+            if wants_checks && addons::installed(crate::hyperdownload::ID).is_some() {
                 if let Ok(m) = cx.background_spawn(async { addons::fetch_manifest() }).await {
                     let ups = updates_in(&m);
                     let auto = cx.update(|cx| {

@@ -108,8 +108,11 @@ fn dialogs_on_by_default() {
 }
 
 /// Whether an install turns the Open/Save dialogs on: when they are off and it was not the user who turned them off.
+///
+/// Fork Rede Especialistas: never. Replacing the system's Open/Save dialogs (COM registration) is opt-in in Settings → Advanced.
 fn turns_dialogs_on(already_on: bool, turned_off_by_hand: bool) -> bool {
-    !already_on && !turned_off_by_hand
+    let _ = (already_on, turned_off_by_hand);
+    false
 }
 
 /// An update of an installed copy that finds the dialogs off: the install had turned them on, so the user turned them off, in a
@@ -656,8 +659,11 @@ pub fn count_start(cx: &mut gpui_kit::App) {
 
 /// Whether the first start takes over folders: not for a portable copy (it leaves the registry alone) and not when another file
 /// manager already opens folders for this user (taking that over would be a surprise; Quick setup offers it instead).
+///
+/// Fork Rede Especialistas: never. The default file manager and the Explorer catch are opt-in (Settings, Quick setup).
 fn takes_over_at_first_start(portable: bool, other_handler: bool) -> bool {
-    !portable && !other_handler
+    let _ = (portable, other_handler);
+    false
 }
 
 /// A new install opens folders in rustyfiles from the start (the user, 2026-12-07: "otherwise why would they download it"):
@@ -699,7 +705,7 @@ mod tests {
 
     #[test]
     fn an_install_turns_the_open_save_dialogs_on_unless_the_user_turned_them_off() {
-        assert!(turns_dialogs_on(false, false), "a first install, and an install after an uninstall or after the portable copy");
+        assert!(!turns_dialogs_on(false, false), "fork: an install never turns the dialogs on by itself");
         assert!(!turns_dialogs_on(false, true), "Setup run again by someone who turned them off (issue 3007)");
         assert!(!turns_dialogs_on(true, false));
         assert!(!turns_dialogs_on(true, true));
@@ -714,7 +720,7 @@ mod tests {
     /// A new install takes over folders, unless it is a portable copy or another file manager opens them already.
     #[test]
     fn the_first_start_takes_over_folders_only_when_nothing_else_does() {
-        assert!(takes_over_at_first_start(false, false));
+        assert!(!takes_over_at_first_start(false, false), "fork: the first start never takes over folders");
         assert!(!takes_over_at_first_start(true, false), "a portable copy leaves the registry alone");
         assert!(!takes_over_at_first_start(false, true), "another file manager is kept");
     }

@@ -2211,7 +2211,7 @@ impl Default for Settings {
             show_perf_info: false,
             notify_long_ops: true,
             sound_long_ops: false,
-            auto_update: true,
+            auto_update: false, // fork Rede Especialistas: no automatic updates from upstream
             beta_updates: false,
             dismissed_update: None,
             first_start_ms: 0,
