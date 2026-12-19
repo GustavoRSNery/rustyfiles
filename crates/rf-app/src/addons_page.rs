@@ -1948,10 +1948,11 @@ mod tests {
         let ids = |q: &str| matching_addons(&list.addons, q, words).into_iter().map(|i| list.addons[i].id.clone()).collect::<Vec<_>>();
         assert_eq!(ids("").len(), list.addons.len());
         assert_eq!(ids("   ").len(), list.addons.len());
-        assert_eq!(ids("HYPERTASK"), ["hypertask"]);
-        assert_eq!(ids("hyper"), ["hyperdownload", "hypertask"]);
-        assert!(ids("hyper task download").is_empty(), "every word has to match");
-        assert_eq!(ids("task hyper"), ["hypertask"], "in any order");
+        // fork Rede Especialistas: the list holds only HyperDownload and inalterm.
+        assert_eq!(ids("HYPERDOWNLOAD"), ["hyperdownload"]);
+        assert_eq!(ids("hyper"), ["hyperdownload"]);
+        assert!(ids("hyper inalterm").is_empty(), "every word has to match");
+        assert_eq!(ids("download hyper"), ["hyperdownload"], "in any order");
         assert!(ids("no such add-on anywhere").is_empty());
     }
 
