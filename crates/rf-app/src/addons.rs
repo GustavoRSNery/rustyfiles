@@ -432,6 +432,8 @@ fn agent_with(body_limit: std::time::Duration) -> ureq::Agent {
         .timeout_connect(Some(std::time::Duration::from_secs(15)))
         .timeout_recv_body(Some(body_limit))
         .http_status_as_error(false)
+        // fork Rede Especialistas: https at every hop, so a redirect to plain http fails (the tests talk to this machine over http)
+        .https_only(!cfg!(test))
         .tls_config(ureq::tls::TlsConfig::builder().root_certs(ureq::tls::RootCerts::PlatformVerifier).build());
     if let Some(proxy) = proxy() {
         config = config.proxy(Some(proxy));
@@ -503,11 +505,11 @@ pub(crate) fn read_source(from: &str) -> Result<Vec<u8>, String> {
 /// [`read_source`] with its own size limit. A list longer than the limit is an error that says so: it was cut at the limit before,
 /// and the store's theme list (1.17 MB) came out as "EOF while parsing a string".
 pub(crate) fn read_source_max(from: &str, max: u64) -> Result<Vec<u8>, String> {
-    if from.starts_with("http://") {
+    if from.starts_with("http://") && !plain_http_ok(from) {
         // fork Rede Especialistas: a list over plain http can be changed on the way
         return Err("plain http is refused: use https".into());
     }
-    if from.starts_with("https://") {
+    if from.starts_with("http://") || from.starts_with("https://") {
         let resp = agent().get(from).call().map_err(|e| e.to_string())?;
         if resp.status().as_u16() != 200 {
             return Err(format!("HTTP {}", resp.status().as_u16()));
@@ -519,8 +521,36 @@ pub(crate) fn read_source_max(from: &str, max: u64) -> Result<Vec<u8>, String> {
         }
         Ok(v)
     } else {
+        if !local_sources_ok() {
+            return Err("a local path is not a valid source here".into());
+        }
         std::fs::read(from).map_err(|e| format!("{from}: {e}"))
     }
+}
+
+/// Fork Rede Especialistas: plain http only to this machine, and only in the tests (the real program is https only; the agent
+/// refuses http at every redirect, see [`agent_with`]). The host is read from the address, so `127.0.0.1.evil.com` and
+/// `127.0.0.1@evil.com` do not pass.
+fn plain_http_ok(url: &str) -> bool {
+    if !cfg!(test) {
+        return false;
+    }
+    let Some(rest) = url.strip_prefix("http://") else { return false };
+    let auth = rest.split(['/', '?', '#']).next().unwrap_or("");
+    if auth.contains('@') {
+        return false;
+    }
+    let host = match auth.rsplit_once(':') {
+        Some((h, p)) if p.chars().all(|c| c.is_ascii_digit()) => h,
+        _ => auth,
+    };
+    host == "127.0.0.1" || host.eq_ignore_ascii_case("localhost")
+}
+
+/// Fork Rede Especialistas: a local file as a list or a download only in the tests or when the user named a list of their own
+/// by `RUSTYFILES_ADDONS_MANIFEST`. A list read from the network cannot point at a file or a network share (`\\host\share`).
+fn local_sources_ok() -> bool {
+    cfg!(test) || std::env::var("RUSTYFILES_ADDONS_MANIFEST").is_ok_and(|s| !s.is_empty())
 }
 
 /// Where a download is written: the file, the hash of what is in it and how much that is.
@@ -606,12 +636,15 @@ pub(crate) fn download(url: &str, to: &Path, total: u64, progress: &dyn Fn(u64),
 
 /// [`download`] with the time one request may take (the tests use a short one).
 fn download_within(body_limit: std::time::Duration, url: &str, to: &Path, total: u64, progress: &dyn Fn(u64), cancelled: &dyn Fn() -> bool) -> Result<String, String> {
-    let out = std::fs::File::create(to).map_err(|e| format!("{}: {e}", to.display()))?;
-    let mut sink = Sink { out, hash: Sha256::new(), done: 0, progress };
-    // fork Rede Especialistas: https only (plain http just to this machine, which the tests use)
-    if url.starts_with("http://") && !(url.starts_with("http://127.0.0.1") || url.starts_with("http://localhost")) {
+    // fork Rede Especialistas: https only, checked before anything is written
+    if url.starts_with("http://") && !plain_http_ok(url) {
         return Err("plain http is refused: use https".into());
     }
+    if !(url.starts_with("http://") || url.starts_with("https://")) && !local_sources_ok() {
+        return Err("a local path is not a valid source here".into());
+    }
+    let out = std::fs::File::create(to).map_err(|e| format!("{}: {e}", to.display()))?;
+    let mut sink = Sink { out, hash: Sha256::new(), done: 0, progress };
     if !(url.starts_with("http://") || url.starts_with("https://")) {
         let mut reader = std::fs::File::open(url).map_err(|e| format!("{url}: {e}"))?;
         let mut buf = vec![0u8; 256 * 1024];
