@@ -86,4 +86,6 @@ Nenhuma dessas pendências tem correção simples sem trocar de versão maior, o
 ### Primeira execução real da esteira: upstream v1.3.1 (publicado em 19/12/2026)
 - `nova_versao.py` rodou: o merge deu conflito exatamente nos 5 arquivos que alteramos (`addons.json`, `addons.rs`, `addons_page.rs`, `installer.rs`, `settings.rs`), e o verificador de garantias reprovou o resultado. Ou seja, a esteira não deixa a versão nova sobrescrever as correções.
 - Triagem: 347 arquivos; nenhuma dependência de terceiros nova (só as versões dos crates internos); sem pacote malicioso no OSV; os "binários" apontados são scripts de empacotamento Linux.
-- Revisão independente do diff em andamento. Nada será integrado ou liberado antes dela.
+- Revisão independente do diff concluída: **integrar com ressalvas**, sem achado Crítico ou Alto. Ressalvas aplicadas: catálogo mantido só com HyperDownload e inalterm 0.1.7 (RustyEQ fora; hashes do HyperTask e do inalterm no catálogo novo não adotados); zips não baixados nesta revisão não foram verificados.
+- Integrado na branch `ajustes-especialistas` (PR 1) e marcado como `v1.3.1-especialistas.1`. Build release ok; suíte do rf-app: 2029 passaram, 0 falharam; as 10 garantias do fork presentes. O v1.3.1 também resolve o aviso do zip 8.6.0 do Velopack embutido (passou para zip 9).
+- Não verificado: binários dos add-ons, comparação com o release oficial v1.3.1, leitura linha a linha de toda a interface.
