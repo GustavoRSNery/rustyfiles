@@ -69,3 +69,21 @@ Trabalho feito na branch `ajustes-especialistas` (commit 88196ca), a partir da t
 - **Proteção da branch `ajustes-especialistas`:** sem push forçado e sem exclusão; mudanças entram por pull request.
 - **Atualização automática:** continua desligada até existir o passo 6 do processo (build próprio, assinatura da empresa e release publicado só após aprovação). Depois disso `auto_update` pode voltar a `true`, ajustando junto a regra em `invariantes.json`.
 - **Add-ons:** HyperDownload e inalterm também receberam a esteira (`.especialistas/`) na `main` dos forks; a última versão revisada é v0.2.1 e v0.1.7. Atualizar o sha256 no `addons.json` só depois da revisão do passo 4.7.
+
+### Atualização de 19/12/2026 (3): dependências (D1)
+
+Consulta ao OSV das versões travadas no `Cargo.lock`, com quem puxa cada uma:
+
+| Pacote | Aviso | Quem puxa | Decisão |
+|--------|-------|-----------|---------|
+| zip 8.6.0 (13 avisos, corrigidos na 9.0.0) | extração de zip (escrita fora da pasta, bits SUID, DoS) | só o Velopack (vendor), que abre os pacotes de atualização | Aceito por ora: só é alcançado ao aplicar uma atualização, e a fonte é este fork. O aplicativo em si usa zip 9.9.0, sem avisos. Corrigir ao portar o vendor para zip 9 e testar a atualização. |
+| derivative 2.2.0 | sem manutenção | Velopack | Aceito (informativo). |
+| heapless 0.8.0 (9 avisos, corrigidos na 0.9.4) | uso após liberação em estruturas específicas | `flacenc` (conversão para FLAC) | Aceito: só roda ao converter áudio do próprio usuário. Corrigir quando o `flacenc` atualizar. |
+| chrono, ttf-parser, rustybuzz, bincode, paste, yaml-rust | "sem manutenção" (informativo, sem falha conhecida, sem versão corrigida) | app, fontes, syntect, gpui | Aceito. Reavaliar a cada revisão de versão. |
+
+Nenhuma dessas pendências tem correção simples sem trocar de versão maior, o que exigiria testar caminhos que não conseguimos exercitar aqui.
+
+### Primeira execução real da esteira: upstream v1.3.1 (publicado em 19/12/2026)
+- `nova_versao.py` rodou: o merge deu conflito exatamente nos 5 arquivos que alteramos (`addons.json`, `addons.rs`, `addons_page.rs`, `installer.rs`, `settings.rs`), e o verificador de garantias reprovou o resultado. Ou seja, a esteira não deixa a versão nova sobrescrever as correções.
+- Triagem: 347 arquivos; nenhuma dependência de terceiros nova (só as versões dos crates internos); sem pacote malicioso no OSV; os "binários" apontados são scripts de empacotamento Linux.
+- Revisão independente do diff em andamento. Nada será integrado ou liberado antes dela.
