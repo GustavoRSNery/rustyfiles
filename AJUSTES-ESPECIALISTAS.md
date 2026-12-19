@@ -61,3 +61,11 @@ Trabalho feito na branch `ajustes-especialistas` (commit 88196ca), a partir da t
 - **Revisão independente feita.** Achados corrigidos: filtro de http por prefixo (aceitava `127.0.0.1.exemplo.com`), redirecionamento de https para http, atualização do app ainda apontando para o upstream, e fonte local vinda de manifesto remoto (UNC). Agora o programa só aceita https a cada salto; fonte e notas de versão vêm deste fork; caminho local só em teste ou por variável de ambiente.
 - **Catálogo:** o `addons.json` da `main` foi reduzido a HyperDownload e inalterm, que é o que o binário lê.
 - **Ainda pendente:** espelhar os zips dos add-ons neste fork (hoje baixam do GitHub do autor, protegidos por sha256); fixar o manifesto por commit; lista de temas ainda do upstream; suíte de testes não executada; C4, C6, D1 a D3.
+
+### Atualização de 19/12/2026 (2): testes e esteira de revisão
+
+- **Suíte de testes executada:** 1926 passaram, 0 falharam, 18 ignorados (manuais, dependem de rede). Mais 3 testes de garantia do fork (sem atualização automática por padrão, fonte de atualização só no fork, http só para a própria máquina). Nada foi gravado no perfil do usuário durante os testes.
+- **Esteira de revisão de versões do autor** em `.especialistas/` (branch `ajustes-especialistas`): `PROCESSO-REVISAO.md`, `verificar_invariantes.py` (10 garantias que uma versão nova não pode desfazer), `revisar_upstream.py` (triagem automática) e `nova_versao.py` (cria a branch `revisao/<tag>` e abre PR com relatório, sem compilar nem publicar). Os GitHub Actions continuam desligados de propósito: os workflows herdados do autor rodariam com permissões nossas.
+- **Proteção da branch `ajustes-especialistas`:** sem push forçado e sem exclusão; mudanças entram por pull request.
+- **Atualização automática:** continua desligada até existir o passo 6 do processo (build próprio, assinatura da empresa e release publicado só após aprovação). Depois disso `auto_update` pode voltar a `true`, ajustando junto a regra em `invariantes.json`.
+- **Add-ons:** HyperDownload e inalterm também receberam a esteira (`.especialistas/`) na `main` dos forks; a última versão revisada é v0.2.1 e v0.1.7. Atualizar o sha256 no `addons.json` só depois da revisão do passo 4.7.
