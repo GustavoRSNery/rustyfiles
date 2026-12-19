@@ -54,3 +54,10 @@ Trabalho feito na branch `ajustes-especialistas` (commit 88196ca), a partir da t
 | D1 | Pendente | Atualizar `zip` e demais dependências com aviso. |
 | D2 | Pendente | Assinar builds com certificado da empresa. |
 | D3 | Pendente | Espelhar e fixar o `rf-gpui` auditado. |
+
+### Atualização de 19/12/2026
+
+- **Linha de trabalho:** a branch `ajustes-especialistas` (base v1.3.0, a versão auditada) e a tag `v1.3.0-especialistas.1` (commit bdde67b). A `main` deste fork continua sendo o upstream mais recente, não auditado, e **não** recebeu estas mudanças de código; por isso a branch não foi mesclada. Usar a tag.
+- **Revisão independente feita.** Achados corrigidos: filtro de http por prefixo (aceitava `127.0.0.1.exemplo.com`), redirecionamento de https para http, atualização do app ainda apontando para o upstream, e fonte local vinda de manifesto remoto (UNC). Agora o programa só aceita https a cada salto; fonte e notas de versão vêm deste fork; caminho local só em teste ou por variável de ambiente.
+- **Catálogo:** o `addons.json` da `main` foi reduzido a HyperDownload e inalterm, que é o que o binário lê.
+- **Ainda pendente:** espelhar os zips dos add-ons neste fork (hoje baixam do GitHub do autor, protegidos por sha256); fixar o manifesto por commit; lista de temas ainda do upstream; suíte de testes não executada; C4, C6, D1 a D3.
