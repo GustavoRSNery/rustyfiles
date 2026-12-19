@@ -702,6 +702,12 @@ fn first_start_defaults(cx: &mut gpui_kit::App) {
 
 #[cfg(test)]
 mod tests {
+    /// Guarantee of the Rede Especialistas fork: updates and release notes come only from the fork.
+    #[test]
+    fn fork_guarantee_updates_come_only_from_the_fork() {
+        assert!(super::REPO.starts_with("https://github.com/Rede-Especialistas/"));
+    }
+
     use super::{DAY_MS, build_stamp, donate_answered, donate_due, is_beta, star_due, takes_betas, takes_over_at_first_start, turns_dialogs_on, within};
 
     #[test]

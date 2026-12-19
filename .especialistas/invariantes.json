@@ -1,0 +1,16 @@
+{
+  "descricao": "Cada item e uma garantia de seguranca do fork. Se uma atualizacao do upstream remover qualquer uma, a verificacao falha e a versao nao pode ser liberada.",
+  "regras": [
+    {"arquivo": "crates/rf-app/src/settings.rs", "contem": " auto_update: false, // fork Rede Especialistas", "motivo": "atualizacao automatica so liga depois de a esteira de revisao estar ativa"},
+    {"arquivo": "crates/rf-app/src/installer.rs", "contem": "Rede-Especialistas/rustyfiles", "motivo": "atualizacoes e notas de versao vem so deste fork"},
+    {"arquivo": "crates/rf-app/src/installer.rs", "nao_contem": "\"https://github.com/gelenmedya/rustyfiles\"", "motivo": "o updater nunca aponta para o repositorio do autor"},
+    {"arquivo": "crates/rf-app/src/installer.rs", "contem": "fn turns_dialogs_on(already_on: bool, turned_off_by_hand: bool) -> bool {\n    let _ = (already_on, turned_off_by_hand);\n    false", "motivo": "instalacao nao troca os dialogos Abrir/Salvar sozinha"},
+    {"arquivo": "crates/rf-app/src/installer.rs", "contem": "let _ = (portable, other_handler);\n    false", "motivo": "primeira execucao nao assume pastas nem captura o Explorer"},
+    {"arquivo": "crates/rf-app/src/addons.rs", "contem": "raw.githubusercontent.com/Rede-Especialistas/rustyfiles/", "motivo": "catalogo de add-ons e o nosso"},
+    {"arquivo": "crates/rf-app/src/addons.rs", "contem": "fn plain_http_ok", "motivo": "http simples recusado"},
+    {"arquivo": "crates/rf-app/src/addons.rs", "contem": "fn local_sources_ok", "motivo": "fonte local vinda da rede recusada"},
+    {"arquivo": "crates/rf-app/src/addons.rs", "contem": ".https_only(!cfg!(test))", "motivo": "https a cada redirecionamento"},
+    {"arquivo": "crates/rf-app/src/addons_page.rs", "contem": "wants_checks", "motivo": "sem checagem do catalogo em segundo plano sem opt-in"}
+  ],
+  "addons_permitidos": ["hyperdownload", "inalterm"]
+}

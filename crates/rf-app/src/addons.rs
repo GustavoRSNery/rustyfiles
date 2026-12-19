@@ -767,6 +767,18 @@ pub static CHANGES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64:
 
 #[cfg(test)]
 mod tests {
+    /// Guarantee of the Rede Especialistas fork: our own list, and plain http only to this machine (judged by the real host).
+    #[test]
+    fn fork_guarantee_own_list_and_https_only() {
+        assert!(super::MANIFEST_URL.starts_with("https://raw.githubusercontent.com/Rede-Especialistas/"));
+        assert!(super::plain_http_ok("http://127.0.0.1:8080/a.zip"));
+        assert!(super::plain_http_ok("http://localhost/a"));
+        for evil in ["http://127.0.0.1.evil.com/a", "http://127.0.0.1@evil.com/a", "http://localhost.evil.com/", "http://evil.com/127.0.0.1", "https://127.0.0.1/", "http://10.0.0.1/"] {
+            assert!(!super::plain_http_ok(evil), "{evil}");
+        }
+        assert!(super::read_source("http://example.com/addons.json").is_err());
+    }
+
     #[test]
     fn a_start_entry_follows_the_add_on_and_leaves_other_shortcuts_alone() {
         use std::path::Path;

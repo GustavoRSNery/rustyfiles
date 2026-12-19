@@ -3437,6 +3437,13 @@ pub fn update_live(cx: &mut App, f: impl FnOnce(&mut Settings)) {
 
 #[cfg(test)]
 mod tests {
+    /// Guarantee of the Rede Especialistas fork: a new copy never updates itself on its own (see `.especialistas/PROCESSO-REVISAO.md`).
+    #[test]
+    fn fork_guarantee_no_automatic_update_by_default() {
+        let s = super::Settings::default();
+        assert!(!s.auto_update && !s.beta_updates && !s.addons_auto_update && !s.catch_explorer_windows);
+    }
+
     #[test]
     fn hypersearch_file_result_limit_defaults_and_survives_save_and_load() {
         let mut settings = super::Settings::parse_lenient("quick_search = true\n").unwrap();
