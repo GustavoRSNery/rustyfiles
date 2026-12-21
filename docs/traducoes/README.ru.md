@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="README.md">English</a> ·
+  <a href="../../README.md">English</a> ·
   <a href="README.zh-CN.md">简体中文</a> ·
   <a href="README.zh-TW.md">繁體中文</a> ·
   <a href="README.ja.md">日本語</a> ·
@@ -11,9 +11,9 @@
   <a href="README.tr.md">Türkçe</a>
 </p>
 
-<p align="center"><sub>Это перевод; основным считается английский <a href="README.md">README</a>.</sub></p>
+<p align="center"><sub>Это перевод; основным считается английский <a href="../../README.md">README</a>.</sub></p>
 
-<img alt="rustyfiles: файловый менеджер для Windows и macOS, который никогда не зависает. Написан на Rust. Нарисован как окно rustyfiles с папкой из 100,000 файлов, открыт за 105 мс" src="docs/readme/cover.png" width="100%">
+<img alt="rustyfiles: файловый менеджер для Windows и macOS, который никогда не зависает. Написан на Rust. Нарисован как окно rustyfiles с папкой из 100,000 файлов, открыт за 105 мс" src="../readme/cover.png" width="100%">
 
 <p align="center">
   <b>Файловый менеджер, который никогда не ждёт диска.</b><br>
@@ -36,7 +36,7 @@
   <img alt="Windows 11, x64 и ARM64" src="https://img.shields.io/badge/Windows_11-x64_%7C_ARM64-3d3d44?labelColor=232326">
   <img alt="macOS 26 на Apple silicon и Intel, бета" src="https://img.shields.io/badge/macOS_26-Apple_silicon_and_Intel_(beta)-3d3d44?labelColor=232326">
   <a href="https://github.com/gelenmedya/rustyfiles/releases/latest"><img alt="Каждый релиз проверяется в VirusTotal: отчёты приведены в конце его заметок" src="https://img.shields.io/badge/VirusTotal-every_release_scanned-3d3d44?labelColor=232326"></a>
-  <a href="LICENSE"><img alt="Лицензия MIT" src="https://img.shields.io/badge/license-MIT-3d3d44?labelColor=232326"></a>
+  <a href="../../LICENSE"><img alt="Лицензия MIT" src="https://img.shields.io/badge/license-MIT-3d3d44?labelColor=232326"></a>
 </p>
 
 <p align="center">
@@ -90,14 +90,14 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/projects-dark.png">
-  <img alt="rustyfiles с папкой Projects в режиме таблицы: вкладки, строка пути и закреплённые папки на боковой панели; окно из стекла поверх обоев рабочего стола" src="docs/readme/projects-light.png" width="100%">
+  <img alt="rustyfiles с папкой Projects в режиме таблицы: вкладки, строка пути и закреплённые папки на боковой панели; окно из стекла поверх обоев рабочего стола" src="../readme/projects-light.png" width="100%">
 </picture>
 
 <sub>Windows, с экспериментальным фоном HyperGlass (Параметры › Оформление). По умолчанию используется Mica, как в Explorer.</sub>
 
 ## Насколько быстро
 
-<img alt="Открытие папок: rustyfiles в сравнении с File Explorer, Files, Arke и Sigma" src="docs/readme/compare-speed.png" width="100%">
+<img alt="Открытие папок: rustyfiles в сравнении с File Explorer, Files, Arke и Sigma" src="../readme/compare-speed.png" width="100%">
 
 Папка из 100,000 файлов открывается за 101 мс, пока rustyfiles работает в фоне (Параметры › Дополнительно), и за 237 мс
 при холодном запуске приложения; File Explorer тратит на это 1.15 с. rustyfiles оказался самым быстрым из всех файловых менеджеров, что мы измеряли, включая Arke, — на каждой папке, и при холодном запуске, и в фоне. Цифры получены с помощью теста скорости, встроенного в приложение: Параметры › Тест скорости, так что вы можете проверить их на своём ПК.
@@ -201,7 +201,7 @@ rustyfiles ведёт индекс имён локальных дисков и �
 
 #### Копирование
 
-<img alt="Копирование: rustyfiles в сравнении с File Explorer, robocopy, FastCopy и TeraCopy" src="docs/readme/copy-speed.png" width="100%">
+<img alt="Копирование: rustyfiles в сравнении с File Explorer, robocopy, FastCopy и TeraCopy" src="../readme/copy-speed.png" width="100%">
 
 С одного NVMe SSD на другой (C: на E:), каждая программа — до момента, когда она сообщает о завершении, медиана трёх запусков:
 
@@ -295,7 +295,7 @@ rustyfiles ведёт индекс имён локальных дисков и �
 
 </details>
 
-<img alt="rustyfiles с папкой обоев Windows в виде сетки, одна из них выбрана и показана в панели предпросмотра справа, на фоне HyperGlass" src="docs/readme/grid.png" width="100%">
+<img alt="rustyfiles с папкой обоев Windows в виде сетки, одна из них выбрана и показана в панели предпросмотра справа, на фоне HyperGlass" src="../readme/grid.png" width="100%">
 
 ## DirectLook
 
@@ -309,7 +309,7 @@ rustyfiles ведёт индекс имён локальных дисков и �
 Отправляйте файлы и папки на rustyfiles на других ваших компьютерах в той же сети, как AirDrop:
 щёлкните правой кнопкой › **Отправить через Ferry**. Выключено, пока вы не включите его в Параметры › Ferry.
 
-<img alt="Параметры › Ferry с двумя устройствами поблизости: сопряжённым ПК с Windows с измеренной скоростью и MacBook с оценочной; уведомление Windows спрашивает, принимать ли файлы с MacBook, а строка состояния показывает передачу на 61 процент" src="docs/readme/ferry.png" width="100%">
+<img alt="Параметры › Ferry с двумя устройствами поблизости: сопряжённым ПК с Windows с измеренной скоростью и MacBook с оценочной; уведомление Windows спрашивает, принимать ли файлы с MacBook, а строка состояния показывает передачу на 61 процент" src="../readme/ferry.png" width="100%">
 
 <sub>Рисунок Параметры › Ferry с вымышленными устройствами, в словах и разметке самого приложения.</sub>
 
@@ -325,7 +325,7 @@ rustyfiles ведёт индекс имён локальных дисков и �
 - Прерванная передача продолжается с места остановки, и каждый файл проверяется, прежде чем получить своё имя.
   Полученные файлы помечаются как загруженные, поэтому SmartScreen спросит, прежде чем запустится программа из них.
 - Каждое устройство показывает оценочную скорость, а **Тест скорости** измеряет её в обе стороны за несколько секунд.
-- Приложение для macOS говорит на том же протоколе, описанном в [docs/nearby-protocol.md](docs/nearby-protocol.md).
+- Приложение для macOS говорит на том же протоколе, описанном в [docs/nearby-protocol.md](../nearby-protocol.md).
   Брандмауэр Windows может спросить про Ferry: разрешите его для частных сетей.
 
 </details>
@@ -347,7 +347,7 @@ rustyfiles ведёт индекс имён локальных дисков и �
 Выключено по умолчанию и пока на ранней стадии: собрано и испытано на одном ПК с двумя мониторами. Ожидайте шероховатостей
 и, пожалуйста, сообщайте о том, что найдёте. В трёх из четырёх способов запуска rustyfiles (Параметры › Общие › Как работает rustyfiles) Explorer продолжает работать в фоне, и ничего из Windows не удаляется и не заменяется на диске. Четвёртый, rustyfiles как оболочка Windows, не запускает Explorer при входе; небольшой сторож возвращает Explorer, если что-то пойдёт не так, а удаление возвращает всё на место.
 
-<img alt="Рабочий стол с Dock rustyfiles внизу (три острова: Пуск и поиск, закреплённые и запущенные приложения, трей и часы), панель «Пуск» Dock открыта слева с закреплёнными приложениями и недавними файлами, HyperSearch посередине с приложениями, найденными по запросу adobe, и центр управления справа с Wi-Fi, Bluetooth, Ethernet, играющей песней, громкостью и яркостью" src="docs/readme/shell.png" width="100%">
+<img alt="Рабочий стол с Dock rustyfiles внизу (три острова: Пуск и поиск, закреплённые и запущенные приложения, трей и часы), панель «Пуск» Dock открыта слева с закреплёнными приложениями и недавними файлами, HyperSearch посередине с приложениями, найденными по запросу adobe, и центр управления справа с Wi-Fi, Bluetooth, Ethernet, играющей песней, громкостью и яркостью" src="../readme/shell.png" width="100%">
 
 <sub>«Пуск», HyperSearch и центр управления, собранные из трёх скриншотов одного рабочего стола (они не открываются все одновременно).</sub>
 
@@ -485,7 +485,7 @@ cd rustyfiles
 | `crates/rf-launcher` | Маленький `rustyfiles.exe`, который установщик кладёт рядом с приложением |
 | `crates/rf-linux` | Порт для Linux, в работе |
 | `crates/rf-player` | Видео- и аудиоплеер DirectLook |
-| `crates/rustdecoder` | Наш собственный видеодвижок, в разработке: MP4/MOV и MKV/WebM; H.264, HEVC, VP9 и AV1 декодируются на видеокарте через D3D11 Video, побитно совпадают с ffmpeg / dav1d в его тестах; ProRes и DNxHR на CPU; аудио и синхронизация A/V ([design](docs/design/rustdecoder.md)) |
+| `crates/rustdecoder` | Наш собственный видеодвижок, в разработке: MP4/MOV и MKV/WebM; H.264, HEVC, VP9 и AV1 декодируются на видеокарте через D3D11 Video, побитно совпадают с ffmpeg / dav1d в его тестах; ProRes и DNxHR на CPU; аудио и синхронизация A/V ([design](../design/rustdecoder.md)) |
 | `macos/`, `crates/rf-mac` | Приложение для macOS (AppKit) и его мост к ядру на Rust |
 
 Интерфейс Windows построен на [GPUI](https://gpui.rs), фреймворке редактора Zed. Его слой для Windows — форк, который добавляет
@@ -588,4 +588,4 @@ DirectLook следует идее macOS Quick Look, а [QuickLook](https://gith
 
 ## Лицензия
 
-MIT, см. [LICENSE](LICENSE). Форк GPUI сохраняет лицензию Zed Apache-2.0 в своём собственном репозитории.
+MIT, см. [LICENSE](../../LICENSE). Форк GPUI сохраняет лицензию Zed Apache-2.0 в своём собственном репозитории.

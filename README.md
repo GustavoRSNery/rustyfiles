@@ -9,18 +9,18 @@ O arquivo não tem assinatura digital; se o Windows mostrar o aviso do SmartScre
 
 <p align="center">
   <b>English</b> ·
-  <a href="README.zh-CN.md">简体中文</a> ·
-  <a href="README.zh-TW.md">繁體中文</a> ·
-  <a href="README.ja.md">日本語</a> ·
-  <a href="README.de.md">Deutsch</a> ·
-  <a href="README.hi.md">हिंदी</a> ·
-  <a href="README.ml.md">മലയാളം</a> ·
-  <a href="README.gu.md">ગુજરાતી</a> ·
-  <a href="README.es.md">Español</a> ·
-  <a href="README.fr.md">Français</a> ·
-  <a href="README.pt-BR.md">Português (Brasil)</a> ·
-  <a href="README.ru.md">Русский</a> ·
-  <a href="README.tr.md">Türkçe</a>
+  <a href="docs/traducoes/README.zh-CN.md">简体中文</a> ·
+  <a href="docs/traducoes/README.zh-TW.md">繁體中文</a> ·
+  <a href="docs/traducoes/README.ja.md">日本語</a> ·
+  <a href="docs/traducoes/README.de.md">Deutsch</a> ·
+  <a href="docs/traducoes/README.hi.md">हिंदी</a> ·
+  <a href="docs/traducoes/README.ml.md">മലയാളം</a> ·
+  <a href="docs/traducoes/README.gu.md">ગુજરાતી</a> ·
+  <a href="docs/traducoes/README.es.md">Español</a> ·
+  <a href="docs/traducoes/README.fr.md">Français</a> ·
+  <a href="docs/traducoes/README.pt-BR.md">Português (Brasil)</a> ·
+  <a href="docs/traducoes/README.ru.md">Русский</a> ·
+  <a href="docs/traducoes/README.tr.md">Türkçe</a>
 </p>
 
 <img alt="rustyfiles: a file manager for Windows and macOS that never freezes. Written in Rust. Drawn as a rustyfiles window on a folder of 100,000 files, opened in 105 ms" src="docs/readme/cover.png" width="100%">
