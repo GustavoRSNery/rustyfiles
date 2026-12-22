@@ -52,7 +52,7 @@ O arquivo não tem assinatura digital; se o Windows mostrar o aviso do SmartScre
 </p>
 
 <p align="center">
-  <a href="https://github.com/gelenmedya/rustyfiles/releases/latest/download/rustyfiles-win-Setup.exe"><img alt="Download for Windows" src="https://img.shields.io/badge/Download_for_Windows-FF6A1A?style=for-the-badge&logo=windows11&logoColor=white"></a>
+  <a href="https://github.com/GustavoRSNery/rustyfiles/releases/download/central-v1.0.0/Setup.exe"><img alt="Download for Windows (Setup.exe)" src="docs/baixar-windows.svg" width="250"></a>
   <a href="https://github.com/gelenmedya/rustyfiles/releases/latest/download/rustyfiles-mac.dmg"><img alt="Download for macOS (beta)" src="https://img.shields.io/badge/Download_for_macOS_(beta)-232326?style=for-the-badge&logo=apple&logoColor=white"></a>
   <a href="https://sourceforge.net/projects/rustyfiles/"><img alt="Download from SourceForge" src="https://img.shields.io/badge/SourceForge-232326?style=for-the-badge&logo=sourceforge&logoColor=white"></a>
   <br>
@@ -708,3 +708,40 @@ the [privacy policy](PRIVACY.md).
 ## License
 
 MIT, see [LICENSE](LICENSE). The GPUI fork keeps Zed's Apache-2.0 license in its own repository.
+
+<!-- windows10:start -->
+## Windows 10
+
+<p align="center"><img alt="Windows 10: tested on 22H2 x64" src="docs/windows10-tested.svg"></p>
+
+The [Install](#install) section above says "Windows 11 is required (Windows 10 is untested)". For this fork that is no longer the whole story: rustyfiles 1.3.1 was installed and used by hand on **Windows 10 22H2 (build 19045), x64**, in a virtual machine, in December 2026. The main window, tabs, everyday file management and installing add-ons from Settings worked, and it needs no Visual C++ Redistributable (`rustyfiles.exe` and `directlook.exe` do not import `vcruntime140.dll`).
+
+### Which Windows 10 versions
+
+| Windows 10 | Status |
+| --- | --- |
+| 22H2 (build 19045), 64-bit | **Tested** by hand, see above |
+| 1809 to 21H2 (builds 17763 to 19044), 64-bit | Not tested. The static analysis found nothing newer than build 15063, so it should work, with the visual differences below |
+| Before 1809 (build 17763) | **Not supported.** Media controls need 1809, and the Setup.exe installer needs the `tar.exe` that Windows ships from build 17063 |
+| 32-bit (x86) | **Not supported.** There are only x64 and ARM64 builds |
+| Windows 10 on ARM64 | Not tested |
+| Windows 7, 8 and 8.1 | **Not supported.** The Rust runtime these programs are built with needs Windows 10 |
+| Windows 10 "N" editions without the Media Feature Pack | Run, but video and audio previews are limited (`mf*.dll` is missing) |
+
+Windows 10 itself left mainstream support in October 2025 (only the Extended Security Updates programme continues).
+
+### What to expect
+
+- **Looks.** Windows 10 has no Mica and no rounded window corners, so the window border is drawn by the program and icons use Segoe MDL2 instead of Fluent. This is deliberate in the code (`rf-win/osver.rs`), not a defect.
+- **Shell integration.** The context menu, the Dock, the desktop, hiding the taskbar, notifications and the Open/Save dialog depend on parts of Explorer that differ between Windows 10 and 11. The code has branches for Windows 10, but these experimental features were not part of the hand test.
+- **SmartScreen.** The `Setup.exe` files of this fork's installer and of the upstream releases are not code-signed. Windows 10 shows "Windows protected your PC": click **More info**, then **Run anyway**. Check the SHA-256 printed next to the download link first.
+
+### How it was checked
+
+1. **Static analysis** of the six executables and DLLs (`rustyfiles.exe`, `directlook.exe`, `hyperdownload.exe`, `inalterm.exe`, `conpty.dll`, `OpenConsole.exe`): 1,102 imported functions, 989 matched against the Windows SDK 10.0.22621 headers to get the minimum Windows version of each. None needs more than Windows 10 build 15063 (1703). The 113 without a header are the UCRT, `ProcessPrng`, internal `ntdll` and `dxva2` monitor calls, all present on Windows 10. The newest WinRT class used is the media-session manager (build 17763); without it only the media controls would fail. The Windows 11-only DWM attributes (corners, border colour, backdrop) are called with the result ignored, so on Windows 10 they do nothing.
+2. **Hand test** on a Windows 10 22H2 x64 virtual machine (Hyper-V), December 2026, installing with this fork's `Setup.exe` and using each program.
+
+Found and fixed along the way: on a clean Windows 10, `hyperdownload.exe` and `inalterm.exe` do not start without the Microsoft Visual C++ Redistributable; the fork's installer now checks for it, offers to download it from Microsoft (verifying the Microsoft signature) and skips the add-on if the user declines.
+
+Something that does not work on your Windows 10? Please [open an issue](../../issues) with the Windows build (`winver`) and what you did.
+<!-- windows10:end -->
