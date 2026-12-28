@@ -2836,12 +2836,19 @@ pub fn materials_available() -> bool {
 /// does, issue 78). `RUSTYFILES_NO_BACKDROP=1` still turns it off for testing the plain fallback.
 pub fn glass_available() -> bool {
     static V: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *V.get_or_init(|| glass_available_for(std::env::var_os("RUSTYFILES_NO_BACKDROP").is_some()))
+    *V.get_or_init(|| glass_available_for(std::env::var_os("RUSTYFILES_NO_BACKDROP").is_some(), rf_win::viewer::viewer_present()))
 }
 
-/// Pure check behind [`glass_available`].
-fn glass_available_for(no_backdrop_env: bool) -> bool {
-    !no_backdrop_env
+/// Pure check behind [`glass_available`]. A remote screen viewer (Chrome Remote Desktop, Remote Desktop) does not receive a window
+/// drawn by HyperGlass: the person sees an empty screen while the program runs, so there it is not started (`rf_win::viewer`).
+fn glass_available_for(no_backdrop_env: bool, remote_viewer: bool) -> bool {
+    !no_backdrop_env && !remote_viewer
+}
+
+/// The material the windows really use: HyperGlass becomes the plain Solid look while a remote viewer watches this session.
+/// The setting itself is not changed: it comes back the next time the program opens without a viewer. Pure.
+fn backdrop_shown(chosen: BackdropPref, remote_viewer: bool) -> BackdropPref {
+    if remote_viewer && chosen == BackdropPref::Glass { BackdropPref::Solid } else { chosen }
 }
 
 /// How strongly the app's own washes lie over the glass, 0..=100 (Settings > HyperGlass > Surface wash).
@@ -3071,7 +3078,8 @@ impl Settings {
     /// The material the windows really have: the chosen one, or "Solid" on a Windows without materials. The setting itself is left
     /// as it is (the same file may be read on a Windows 11 later).
     pub fn backdrop_in_use(&self) -> BackdropPref {
-        if materials_available() || main_window_only(self.backdrop) { self.backdrop } else { BackdropPref::Solid }
+        let shown = backdrop_shown(self.backdrop, rf_win::viewer::viewer_present());
+        if materials_available() || main_window_only(shown) { shown } else { BackdropPref::Solid }
     }
 
     /// Brings settings written by older versions up to date.
@@ -3276,8 +3284,9 @@ impl Settings {
         });
         rf_core::format::set_decimal_sizes(self.decimal_sizes);
         rf_core::format::set_binary_prefixes(self.binary_prefixes);
-        SOLID.store(self.backdrop == BackdropPref::Solid, Ordering::Relaxed);
-        BACKDROP_KIND.store(match self.backdrop { BackdropPref::Mica => 0, BackdropPref::MicaAlt => 1, BackdropPref::Acrylic => 2, BackdropPref::Solid => 3, BackdropPref::Glass => 4 }, Ordering::Relaxed);
+        let shown = backdrop_shown(self.backdrop, rf_win::viewer::viewer_present());
+        SOLID.store(shown == BackdropPref::Solid, Ordering::Relaxed);
+        BACKDROP_KIND.store(match shown { BackdropPref::Mica => 0, BackdropPref::MicaAlt => 1, BackdropPref::Acrylic => 2, BackdropPref::Solid => 3, BackdropPref::Glass => 4 }, Ordering::Relaxed);
         HOME_RECENT_OWN_MENU.store(self.menu.home_recent_own_menu, Ordering::Relaxed);
         WINDOWS_PLACEHOLDER_ICONS.store(self.windows_placeholder_icons.as_u8(), Ordering::Relaxed);
         SOLID_CLEARTYPE.store(self.solid_cleartype, Ordering::Relaxed);
@@ -3286,7 +3295,7 @@ impl Settings {
         TEXT_PERCENT.store(self.text_percent, Ordering::Relaxed);
         COMMAND_BAR_HEIGHT.store(self.command_bar_height, Ordering::Relaxed);
         DOCK_ON_RIGHT.store(self.dock_position == DockPosition::Right, Ordering::Relaxed);
-        MAIN_ONLY.store(main_window_only(self.backdrop), Ordering::Relaxed);
+        MAIN_ONLY.store(main_window_only(shown), Ordering::Relaxed);
         // (the Dock's performance mode: no motion in the Dock's process, whatever the app's own setting)
         let dock_still = self.dock_performance && crate::background::DOCK_PROCESS.load(Ordering::Relaxed);
         ANIM.store(if dock_still { AnimPref::Off as u8 } else { self.animations as u8 }, Ordering::Relaxed);
@@ -4764,9 +4773,23 @@ dock_own_notifications = 3
     }
 
     #[test]
-    fn glass_availability_only_depends_on_the_no_backdrop_override() {
-        assert!(super::glass_available_for(false));
-        assert!(!super::glass_available_for(true));
+    fn glass_availability_depends_on_the_no_backdrop_override_and_on_a_remote_viewer() {
+        assert!(super::glass_available_for(false, false));
+        assert!(!super::glass_available_for(true, false));
+        // a remote viewer (Chrome Remote Desktop) does not receive the glass window: the screen stays empty for the person
+        assert!(!super::glass_available_for(false, true));
+        assert!(!super::glass_available_for(true, true));
+    }
+
+    #[test]
+    fn a_remote_viewer_turns_hyperglass_into_solid_and_nothing_else() {
+        use super::{BackdropPref::*, backdrop_shown};
+        assert_eq!(backdrop_shown(Glass, true), Solid);
+        assert_eq!(backdrop_shown(Glass, false), Glass);
+        for other in [Mica, MicaAlt, Acrylic, Solid] {
+            assert_eq!(backdrop_shown(other, true), other);
+            assert_eq!(backdrop_shown(other, false), other);
+        }
     }
 
     #[test]

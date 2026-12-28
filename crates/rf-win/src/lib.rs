@@ -80,6 +80,7 @@ pub mod netprobe;
 pub mod organize;
 pub mod osver;
 pub mod pkgverbs;
+pub mod viewer;
 pub mod portable;
 pub mod neighbours;
 pub mod openrules;
