@@ -2835,8 +2835,35 @@ pub fn materials_available() -> bool {
 /// `DWMWA_SYSTEMBACKDROP_TYPE` and runs on Windows 10 via Desktop Duplication (as the main window already
 /// does, issue 78). `RUSTYFILES_NO_BACKDROP=1` still turns it off for testing the plain fallback.
 pub fn glass_available() -> bool {
-    static V: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *V.get_or_init(|| glass_available_for(std::env::var_os("RUSTYFILES_NO_BACKDROP").is_some(), rf_win::viewer::viewer_present()))
+    static NO_BACKDROP: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    let no_backdrop = *NO_BACKDROP.get_or_init(|| std::env::var_os("RUSTYFILES_NO_BACKDROP").is_some());
+    glass_available_for(no_backdrop, rf_win::viewer::viewer_present())
+}
+
+/// Follows a remote screen viewer while the program runs: when one connects to a Windows where it cannot see HyperGlass, the windows go
+/// Solid; when it leaves, the chosen material comes back (the setting itself is never changed). A look at the viewer about every two
+/// seconds; only a change does anything, and it does what a change of the material in Settings does.
+pub fn watch_remote_viewer(cx: &mut App) {
+    cx.spawn(async move |cx| {
+        let mut shown = rf_win::viewer::viewer_present();
+        loop {
+            cx.background_executor().timer(std::time::Duration::from_secs(2)).await;
+            // (a Windows 11 whose engine had to hide its windows from capture is one a viewer cannot see the glass on either)
+            rf_win::viewer::note_glass_hidden(rf_win::glass::capture_mode() == rf_win::glass::CaptureMode::Affinity && rf_win::osver::build() >= rf_win::viewer::SESSION_CAPTURE_BUILD);
+            let now = rf_win::viewer::viewer_present();
+            if now == shown {
+                continue;
+            }
+            shown = now;
+            log::info!("remote viewer {}: the windows are {} now", if now { "connected" } else { "gone" }, if now { "Solid" } else { "as chosen" });
+            cx.update(|cx| {
+                cx.global::<Settings>().apply_side_effects();
+                apply_component_theme(cx);
+                cx.refresh_windows();
+            });
+        }
+    })
+    .detach();
 }
 
 /// Pure check behind [`glass_available`]. A remote screen viewer (Chrome Remote Desktop, Remote Desktop) does not receive a window
