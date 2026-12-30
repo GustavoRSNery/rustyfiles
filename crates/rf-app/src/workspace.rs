@@ -11034,6 +11034,7 @@ impl Render for Workspace {
         let backdrop = if picker_matte || black { BackdropPref::Solid } else { backdrop };
         if self.applied_backdrop != Some(backdrop) {
             let was_glass = self.applied_backdrop == Some(BackdropPref::Glass);
+            log::warn!("window backdrop: {:?} -> {:?} (viewer present: {})", self.applied_backdrop, backdrop, rf_win::viewer::viewer_present());
             self.applied_backdrop = Some(backdrop);
             if was_glass {
                 self.stop_glass(window);

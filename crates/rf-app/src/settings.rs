@@ -2846,6 +2846,7 @@ pub fn glass_available() -> bool {
 pub fn watch_remote_viewer(cx: &mut App) {
     cx.spawn(async move |cx| {
         let mut shown = rf_win::viewer::viewer_present();
+        log::warn!("remote viewer watch started: present={shown} ({})", rf_win::viewer::explain());
         loop {
             cx.background_executor().timer(std::time::Duration::from_secs(2)).await;
             // (a Windows 11 whose engine had to hide its windows from capture is one a viewer cannot see the glass on either)
@@ -2855,7 +2856,7 @@ pub fn watch_remote_viewer(cx: &mut App) {
                 continue;
             }
             shown = now;
-            log::info!("remote viewer {}: the windows are {} now", if now { "connected" } else { "gone" }, if now { "Solid" } else { "as chosen" });
+            log::warn!("remote viewer {}: the windows are {} now ({})", if now { "connected" } else { "gone" }, if now { "Solid" } else { "as chosen" }, rf_win::viewer::explain());
             cx.update(|cx| {
                 cx.global::<Settings>().apply_side_effects();
                 apply_component_theme(cx);

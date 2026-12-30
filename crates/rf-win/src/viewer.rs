@@ -58,6 +58,18 @@ pub fn viewer_present() -> bool {
     answer
 }
 
+/// The parts of the answer of [`viewer_present`], for the log (looked at fresh, not from the one-second memory).
+pub fn explain() -> String {
+    format!(
+        "force_glass={} build={} hidden_seen={} rdp_session={} viewer_process_in_my_session={}",
+        force_glass(),
+        crate::osver::build(),
+        HIDDEN_SEEN.load(Ordering::Relaxed),
+        session_is_remote(),
+        viewer_process_in_my_session()
+    )
+}
+
 fn force_glass() -> bool {
     std::env::var_os("RUSTYFILES_FORCE_GLASS").is_some()
 }
